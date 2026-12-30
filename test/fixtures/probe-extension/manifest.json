@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Harness probe (throwaway)",
+  "version": "1.0",
+  "host_permissions": ["https://secure.chase.com/*", "https://reco.chase.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://secure.chase.com/web/auth/dashboard*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

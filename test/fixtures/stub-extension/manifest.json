@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Contract stub (test fixture, not the product)",
+  "version": "1.0",
+  "permissions": ["storage"],
+  "host_permissions": ["https://secure.chase.com/*", "https://reco.chase.com/*"],
+  "content_scripts": [
+    { "matches": ["https://secure.chase.com/web/auth/dashboard*"], "js": ["bug.js", "content.js"], "run_at": "document_idle" }
+  ]
+}
