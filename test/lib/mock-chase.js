@@ -184,7 +184,7 @@ class MockChase {
   /** Card pictures: a lookup by design code, then the image. ART_DIR can point at real PNGs (1.png, 2.png, ...) for a visual check. */
   art(url) {
     const headers = { 'access-control-allow-origin': '*' };
-    const code = url.pathname.match(/MOCK0(\d)/)?.[1];
+    const code = url.pathname.match(/MOCK0(\d)/)?.[1] ?? 6; // 6: Chase's plain card
     if (url.pathname.includes('card-art.json')) {
       const image = `/content/services/rendition/image.large.png/mock/MOCK0${code}.png`;
       return { status: 200, headers, contentType: 'application/json', body: JSON.stringify({ success: true, result: { images: [{ renditions: { small: image, medium: image, large: image } }] } }) };
@@ -226,7 +226,8 @@ class MockChase {
       digitalProfileAccounts: this.cards.map((card) => ({
         accountNickname: card.nickname,
         accountProductClassificationName: 'PERSONAL',
-        cardDesignIdentifier: card.index === 5 ? null : `MOCK0${card.index}`, // the sixth account has no picture, like checking
+        accountGroupName: card.index === 5 ? 'DEPOSIT' : 'CARD',
+        cardDesignIdentifier: card.index === 5 || card.index === this.config.noDesign ? null : `MOCK0${card.index}`, // the sixth account has no picture, like checking
         digitalAccountIdentifier: Number(card.id),
         maskedAccountNumber: card.mask,
         shoppingEligibilityIndicator: true,

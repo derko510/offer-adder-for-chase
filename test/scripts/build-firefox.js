@@ -12,7 +12,8 @@ const m = JSON.parse(fs.readFileSync(file, 'utf8'));
 delete m.minimum_chrome_version;
 m.background = { scripts: [m.background.service_worker] };
 m.browser_specific_settings = {
-  gecko: { id: 'auto-chase-offers@local', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+  gecko_android: { strict_min_version: '142.0' }, // first Android version with the built-in data notice
+  gecko: { id: 'offer-adder-for-chase@local', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };
 fs.writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
 console.log(`Firefox copy ready: ${out}`);

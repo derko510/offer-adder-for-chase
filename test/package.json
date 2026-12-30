@@ -1,8 +1,8 @@
 {
-  "name": "auto-chase-offers-test",
+  "name": "offer-adder-for-chase-test",
   "private": true,
   "version": "1.0.0",
-  "description": "Playwright harness for the Auto Chase Offers extension. All chase.com traffic is mocked.",
+  "description": "Playwright harness for the Offer Adder for Chase extension. All chase.com traffic is mocked.",
   "scripts": {
     "test": "playwright test --project=harness --project=extension",
     "test:harness": "playwright test --project=harness",
@@ -13,7 +13,7 @@
     "test:firefox": "npm run -s build:firefox && node firefox/run.js",
     "lint:firefox": "npm run -s build:firefox && web-ext lint --source-dir ../dist/firefox",
     "build:firefox": "node scripts/build-firefox.js",
-    "package": "npm run -s build:firefox && web-ext build --source-dir ../extension --artifacts-dir ../dist --filename auto-chase-offers-chrome.zip --overwrite-dest && web-ext build --source-dir ../dist/firefox --artifacts-dir ../dist --filename auto-chase-offers-firefox.zip --overwrite-dest"
+    "package": "npm run -s build:firefox && web-ext build --source-dir ../extension --artifacts-dir ../dist --filename offer-adder-for-chase-chrome.zip --overwrite-dest && web-ext build --source-dir ../dist/firefox --artifacts-dir ../dist --filename offer-adder-for-chase-firefox.zip --overwrite-dest"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",

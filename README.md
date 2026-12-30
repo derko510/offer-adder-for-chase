@@ -1,4 +1,4 @@
-# Auto Chase Offers
+# Offer Adder for Chase
 
 A Chrome and Firefox extension that finds every Chase Offer you haven't added yet and adds them all, on every card, all at once.
 
@@ -10,11 +10,11 @@ This is an unofficial personal project. It is not affiliated with or endorsed by
 
 - It works through your own signed-in Chase session and never sees your password.
 - It uses requests that Chase doesn't document. Chase can change them at any time, may ask you to verify your identity, or may object to automated use. Check your Chase agreements and use it at your own risk.
-- It only talks to Chase. The only thing it saves is the auto-add setting.
+- Your information only goes to Chase. The only thing it saves is the auto-add setting.
 
 ## Install in Chrome
 
-1. Download `auto-chase-offers-chrome.zip` from the latest release and unzip it somewhere you'll keep it.
+1. Download `offer-adder-for-chase-chrome.zip` from the latest release and unzip it somewhere you'll keep it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder.
 4. Open or reload Chase and sign in. If there are offers to add, a bar appears at the bottom right.
@@ -23,11 +23,21 @@ This is an unofficial personal project. It is not affiliated with or endorsed by
 
 Needs Firefox 140 or newer.
 
-1. Download `auto-chase-offers-firefox.zip` from the latest release and unzip it.
+1. Download `offer-adder-for-chase-firefox.zip` from the latest release and unzip it.
 2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.
 3. Choose `manifest.json` in the unzipped folder.
 
 Firefox removes temporary add-ons when it closes. Staying installed needs a copy signed by Mozilla.
+
+## Firefox on Android
+
+Needs Firefox 142 or newer. Firefox on Android only installs add-ons from Mozilla's store, so this works once the add-on is listed there. Chrome on Android doesn't support extensions.
+
+Open Chase in Firefox and sign in. The bar appears at the bottom, or open the panel from Firefox's menu under **Extensions**.
+
+## Privacy
+
+The developer collects nothing. See [PRIVACY.md](PRIVACY.md).
 
 ## Use
 

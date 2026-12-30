@@ -13,7 +13,7 @@ class Ui {
     this.mock = mock;
   }
 
-  ac(name, extra = '') { return this.page.locator(`auto-chase-offers [data-ac="${name}"]${extra}`); }
+  ac(name, extra = '') { return this.page.locator(`offer-adder-for-chase [data-ac="${name}"]${extra}`); }
   card(id) { return this.ac('card', `[data-card="${id}"]`); }
   row(offerId) { return this.ac('row', `[data-offer="${offerId}"]`); }
   tick(offerId) { return this.row(offerId).locator('[data-ac="row-check"]').click(); }
@@ -22,7 +22,7 @@ class Ui {
 
   /** Everything on screen meant as a message: the status line plus any alert or status region. */
   async messages() {
-    const texts = await this.page.locator('auto-chase-offers').locator('[data-ac="status"], [role="status"], [role="alert"]').filter({ visible: true }).allInnerTexts();
+    const texts = await this.page.locator('offer-adder-for-chase').locator('[data-ac="status"], [role="status"], [role="alert"]').filter({ visible: true }).allInnerTexts();
     return texts.join(' ').replace(/\s+/g, ' ').trim();
   }
 

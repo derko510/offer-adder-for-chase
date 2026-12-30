@@ -12,21 +12,33 @@ const OUT = path.resolve(__dirname, '../output/firefox');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function boot(config) {
+async function boot(config, { phone = false } = {}) {
   const mock = new MockChase(config);
   const server = await serve(mock);
   const o = new firefox.Options();
+  // A phone here is 390 CSS pixels wide at 2x, with a touch pointer and an Android user agent. It is still desktop Firefox.
   o.addArguments('-headless', '--width=1440', '--height=985');
+  if (phone) {
+    o.enableBidi();
+    o.setPreference('ui.primaryPointerCapabilities', 1);
+    o.setPreference('ui.allPointerCapabilities', 1);
+    o.setPreference('general.useragent.override', 'Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0');
+  }
   o.setAcceptInsecureCerts(true);
   for (const [k, v] of Object.entries({
     'network.proxy.type': 1, 'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': server.port,
     'network.proxy.http': '127.0.0.1', 'network.proxy.http_port': server.port, 'network.proxy.no_proxies_on': '',
-    'network.trr.mode': 5, 'extensions.webextensions.uuids': JSON.stringify({ 'auto-chase-offers@local': '11111111-2222-4333-8444-555555555555' }),
+    'network.trr.mode': 5, 'extensions.webextensions.uuids': JSON.stringify({ 'offer-adder-for-chase@local': '11111111-2222-4333-8444-555555555555' }),
   })) o.setPreference(k, v);
   const driver = await new Builder().forBrowser('firefox').setFirefoxOptions(o)
     .setFirefoxService(new firefox.ServiceBuilder().addArguments('--allow-system-access')).build();
   await driver.installAddon(EXT, true);
-  const js = (body, ...args) => driver.executeScript(`const R=document.querySelector('auto-chase-offers')?.shadowRoot; const q=s=>R?.querySelector(s); ${body}`, ...args);
+  if (phone) {
+    const bidi = await driver.getBidi();
+    const r = await bidi.send({ method: 'browsingContext.setViewport', params: { context: await driver.getWindowHandle(), viewport: { width: 390, height: 780 }, devicePixelRatio: 2 } });
+    if (r.error) throw new Error(`setViewport: ${r.message}`);
+  }
+  const js = (body, ...args) => driver.executeScript(`const R=document.querySelector('offer-adder-for-chase')?.shadowRoot; const q=s=>R?.querySelector(s); ${body}`, ...args);
   const until = async (label, body, ms = 25000) => {
     const end = Date.now() + ms;
     for (;;) {
@@ -37,7 +49,7 @@ async function boot(config) {
     }
   };
   const click = async (sel) => {
-    const host = await driver.findElement(By.css('auto-chase-offers'));
+    const host = await driver.findElement(By.css('offer-adder-for-chase'));
     await (await (await host.getShadowRoot()).findElement(By.css(sel))).click();
   };
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), await driver.takeScreenshot(), 'base64');
@@ -80,16 +92,17 @@ const scenarios = {
     return `${text} Max in flight ${f.mock.maxInFlightAdds}.`;
   },
   async 'card scope, ticks, search, Escape, toolbar button'(t) {
-    const f = await t.boot({ cards: 3, offersPerCard: 12, sharedOffers: 4, listLatency: 100, addLatency: 60, merchantNames: { 0: '<img src=x onerror=alert(1)>' } });
+    const f = await t.boot({ cards: 3, offersPerCard: 12, sharedOffers: 4, noDesign: 2, listLatency: 100, addLatency: 60, merchantNames: { 0: '<img src=x onerror=alert(1)>' } });
     await f.driver.get(DASHBOARD_URL);
     await f.until('launcher', launcher);
     // Click the real toolbar button.
     await f.driver.setContext(firefox.Context.CHROME);
-    await f.driver.executeScript(`const ext = WebExtensionPolicy.getByID('auto-chase-offers@local').extension;
+    await f.driver.executeScript(`const ext = WebExtensionPolicy.getByID('offer-adder-for-chase@local').extension;
       ext.apiManager.global.browserActionFor(ext).action.dispatchClick(gBrowser.selectedTab, { button: 0, modifiers: [] });`);
     await f.driver.setContext(firefox.Context.CONTENT);
     await f.until('panel from toolbar', `return !q('.scrim').hidden`);
     assert.equal(await f.js(`return [...R.querySelectorAll('.merchant')].some(e=>e.textContent.startsWith('<img')) && !q('.merchant img')`), true);
+    assert.match(await f.until('plain card picture', `return q('[data-card="${f.mock.card(2).id}"] img')?.src`), /digital-ui\/default\.png$/);
     const card = f.mock.card(1);
     await f.click(`[data-ac=card][data-card="${card.id}"]`);
     const id = await f.js(`return q('[data-ac=row]').dataset.offer`);
@@ -97,7 +110,7 @@ const scenarios = {
     await f.click('[data-ac=add]');
     await f.until('result', `return /^Added 1 offer in/.test(q('[data-ac=status]').textContent)`);
     assert.deepEqual(f.mock.activated(), [`${card.id}|${id}`]);
-    const host = await f.driver.findElement(By.css('auto-chase-offers'));
+    const host = await f.driver.findElement(By.css('offer-adder-for-chase'));
     const box = await (await host.getShadowRoot()).findElement(By.css('[data-ac=search]'));
     await box.sendKeys('zzzz');
     await f.until('no match', `return /No offers match/.test(q('.list').textContent)`);
@@ -114,6 +127,32 @@ const scenarios = {
     assert.equal(f.mock.adds.length, 0, 'the switch alone adds nothing');
     await f.driver.navigate().refresh();
     await f.until('auto result', `return /^Added 16 offers/.test(q('[role=status]')?.textContent ?? '')`);
+    assert.equal(f.mock.addable().length, 0);
+  },
+  async 'phone size with touch'(t) {
+    const f = await t.boot({ cards: 6, offersPerCard: 40, sharedOffers: 10 }, { phone: true });
+    await f.driver.get(DASHBOARD_URL);
+    await f.until('launcher', launcher);
+    const width = await f.js('return innerWidth');
+    assert.ok(width > 340 && width < 420, `phone width, got ${width}`);
+    assert.equal(await f.js(`return matchMedia('(pointer: coarse)').matches`), true);
+    await sleep(400);
+    await f.shot('phone-launcher');
+    await f.click('[data-ac=launcher-open]');
+    await f.until('rows', `return R.querySelectorAll('[data-ac=row]').length`);
+    await sleep(500);
+    await f.shot('phone-panel');
+    assert.deepEqual(await f.js(`return [...R.querySelectorAll('.panel button, .panel input, .panel h2')].filter(e => !e.closest('.wallet') && e.getClientRects().length)
+      .filter(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).map(e => e.outerHTML.slice(0, 80))`), [], 'nothing is cut off');
+    assert.equal(await f.js(`const l=q('.list'); return l.scrollWidth <= l.clientWidth`), true, 'the list fits');
+    await f.click('[data-ac=add]');
+    await f.until('result', `return /^Added 240 offers/.test(q('[data-ac=status]').textContent)`);
+    await sleep(300);
+    await f.shot('phone-finished');
+    await f.click('[data-ac=view][data-view=added]');
+    await sleep(200);
+    await f.shot('phone-added');
+    assert.equal(await f.js(`return [...R.querySelectorAll('.minis .mini')].filter(e => e.getClientRects().length).length`), 240, 'each offer shows its cards');
     assert.equal(f.mock.addable().length, 0);
   },
   async 'stops when Chase refuses; signed out adds nothing'(t) {
@@ -137,7 +176,7 @@ const scenarios = {
   const results = await Promise.all(Object.entries(scenarios).map(async ([name, run]) => {
     let f;
     try {
-      const note = await run({ boot: async (c) => (f = await boot(c)) });
+      const note = await run({ boot: async (c, opts) => (f = await boot(c, opts)) });
       assert.deepEqual(f.mock.unmatched, []);
       console.log(`ok    ${name}${note ? `  (${note})` : ''}`);
       return true;

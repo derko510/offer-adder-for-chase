@@ -1,5 +1,5 @@
 (() => {
-  if (window !== window.top || document.querySelector("auto-chase-offers")) return;
+  if (window !== window.top || document.querySelector("offer-adder-for-chase")) return;
   const { scan, group, add, loadArt, artFor } = globalThis.AutoChase;
 
   // ---------- state ----------
@@ -181,7 +181,7 @@
   }
 
   // ---------- static structure ----------
-  const host = document.createElement("auto-chase-offers");
+  const host = document.createElement("offer-adder-for-chase");
   const shadow = host.attachShadow({ mode: "open" });
   const root = shadow;
   // A plain <style>: Firefox content scripts can't use adoptedStyleSheets.
@@ -391,7 +391,8 @@
       },
     },
       !isAdded && h("td", { class: "tick" }, box),
-      h("td", {}, h("div", { class: "offer" }, logo, h("div", {}, h("div", { class: "merchant" }, r.merchant), h("div", { class: "headline" }, r.headline)))),
+      h("td", {}, h("div", { class: "offer" }, logo, h("div", {}, h("div", { class: "merchant" }, r.merchant), h("div", { class: "headline" }, r.headline),
+          h("div", { class: "minis" }, inScope(r).map((id) => picture(cards().find((c) => c.id === id), "mini")))))),
       h("td", { class: "num" }, r.value === null ? h("span", { class: "none" }, "No limit listed") : money(r.value)),
       h("td", { class: "num hide-narrow" }, r.spend ? money(r.spend) : h("span", { class: "none" }, "None")),
       h("td", { class: r.daysLeft !== null && r.daysLeft <= 3 ? "num soon" : "num" }, r.ends ? day.format(r.ends) : ""),

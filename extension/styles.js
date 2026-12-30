@@ -154,6 +154,7 @@ input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var
 .logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .merchant { font-weight: 600; }
 .headline { color: var(--mint); font-weight: 600; }
+.minis { display: none; }
 .none { color: var(--ink-soft); }
 .soon { color: var(--alert); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -205,10 +206,25 @@ input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var
   .bottom { flex-wrap: wrap; gap: 12px; padding: 13px 16px; }
   .status { order: -1; flex-basis: 100%; text-align: left; }
   .status:empty { display: none; }
-  .bottom .primary { margin-left: auto; }
+  .bottom .primary { flex: 1 1 100%; }
+  .minis { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .minis .mini { width: 25px; }
   .hide-narrow { display: none; }
   .launcher { left: 12px; right: 12px; bottom: 12px; }
   .launcher p { flex: 1; }
+}
+/* Touch screens: finger-sized controls, and 16px inputs so the page doesn't zoom in on focus */
+@media (pointer: coarse) {
+  .icon { width: 46px; height: 46px; }
+  .primary, .quiet { min-height: 46px; }
+  .views button { height: 42px; }
+  .search input { height: 48px; font-size: 16px; }
+  .search svg { top: 15px; }
+  th button { min-height: 40px; }
+  input[type="checkbox"]:not(.switch) { width: 22px; height: 22px; }
+  .tick { width: 44px; }
+  .auto { min-height: 44px; }
+  .list { overscroll-behavior: contain; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; }

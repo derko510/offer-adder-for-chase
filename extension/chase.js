@@ -107,6 +107,7 @@ globalThis.AutoChase = (() => {
       name: account.accountNickname || "Card",
       last4: String(account.maskedAccountNumber ?? "").replace(/\D/g, "").slice(-4),
       design: String(account.cardDesignIdentifier ?? "").trim(), // which picture is on the card
+      isCard: account.accountGroupName === "CARD",
       offers: new Map(),
       session: null,
       error: null,
@@ -171,7 +172,9 @@ globalThis.AutoChase = (() => {
     );
     return found.some(Boolean);
   }
-  const artFor = (card) => art.get(card.design) ?? null;
+  const PLAIN_ART = `${ART_HOST}/content/services/rendition/image.large.png/structured-images/card-art/digital-ui/default.png`;
+  /** The picture for a card. Credit cards Chase has no picture for get Chase's own plain card. */
+  const artFor = (card) => art.get(card.design) ?? (card.isCard && (!card.design || art.has(card.design)) ? PLAIN_ART : null);
 
   /** One row per offer, with the cards it can still be added to (or, for added = true, is already on). */
   function group(cards, added) {

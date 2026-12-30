@@ -6,7 +6,7 @@
   const bug = (name) => globalThis.STUB_BUG === name;
   const S = { cards: [], pairs: [], failed: [], eci: '', scope: 'all', q: '', sort: 'merchant', ticked: new Set(), open: false, busy: false, stop: false, status: '', auto: false };
 
-  const host = document.createElement('auto-chase-offers');
+  const host = document.createElement('offer-adder-for-chase');
   const root = host.attachShadow({ mode: 'open' });
   document.documentElement.append(host);
   root.innerHTML = `<style>

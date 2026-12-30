@@ -46,7 +46,7 @@ test.describe('scan', () => {
     await ui.open();
     await ui.settled();
     const bad = mock.card(2);
-    const messages = await ui.page.locator('auto-chase-offers').evaluate((host, [name, mask]) =>
+    const messages = await ui.page.locator('offer-adder-for-chase').evaluate((host, [name, mask]) =>
       [...host.shadowRoot.querySelectorAll('*')]
         .filter((e) => e.getClientRects().length && !['STYLE', 'SCRIPT'].includes(e.tagName))
         .map((e) => `${e.innerText || ''} ${e.getAttribute('title') || ''} ${e.getAttribute('aria-label') || ''}`)
